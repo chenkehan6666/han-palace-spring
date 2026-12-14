@@ -6,6 +6,9 @@ def furnish(x,y,style):
     def b(i,j,k,w,d,h,m): box(p(i,j,k),(w,d,h),m)
     def line(a,c,r,m): rod(p(*a),p(*c),r,m,6 if r<.018 else 12)
     def lathe(i,j,k,path,m,n=16):
+        # Keep silhouettes round in the close cameras without over-tessellating beads.
+        rmax=max(pt[0] for pt in path)
+        n=max(n,72 if rmax>.105 else 56 if rmax>.054 else 36 if rmax>.027 else 24 if rmax>.016 else 16)
         vs=[p(i+r*math.cos(a*2*pi/n),j+r*math.sin(a*2*pi/n),k+z) for r,z in path for a in range(n)]
         fs=[(u+a,u+(a+1)%n,u+n+(a+1)%n,u+n+a) for u in range(0,len(vs)-n,n) for a in range(n)]
         if not (len(path)==2 and (m in ('gold','patinatedBronze') or m=='celadon_glaze' and path[0][0]>.06)):
@@ -349,8 +352,13 @@ def furnish(x,y,style):
         lathe(u-.802,v-.297,z+.042,[(.059,0),(.059,.005)],M('InkPool','#0e0c0a',.125),24)
         for i in range(3):b(u-.646+i*.016,v-.297,z+.039,.005,.111,.004,G)
         group("WaterPourer",mass=.43)
-        lathe(u-.91,v+.16,z,[(.071,0),(.071,.015),(.1,.04),(.121,.091),(.117,.122),(.122,.13),(.108,.131),(.103,.108),(.084,.038)],cel,26)
-        lathe(u-.91,v+.16,z+.074,[(.099,0),(.104,.013)],M("Washwater","#597169",.14),24)
+        lathe(u-.91,v+.16,z,[(.067,0),(.071,.004),(.071,.015),(.1,.04),(.113,.065),(.121,.091),(.119,.109),(.117,.122),(.122,.128),(.121,.13),(.117,.132),(.112,.132),(.108,.131),(.103,.108),(.108,.086),(.084,.038)],cel,26)
+        for radius,level in ((.121,.129),(.070,.009)):
+            lathe(u-.91,v+.16,z,[(radius+.0012,level-.001),(radius+.001,level+.001)],bronze)
+        lathe(u-.91,v+.16,z+.074,[(.099,0),(.109,.013),(.106,.014),(.101,.0125),(.087,.0123)],M("Washwater","#597169",.14),24)
+        for ii in range(7):
+            a=2.54+ii*.10
+            ball(p(u-.91+.097*cos(a),v+.16+.097*sin(a),z+.087),(.0028,.0016,.0007),cel,10,4)
         group("Brushcloth",mass=.064)
         def clothpt(i,j,off=0):
             a=(i/24-.5);c=(j/9-.5)
@@ -364,18 +372,25 @@ def furnish(x,y,style):
             for k in range(3):rod(clothpt(i+.44*k,4+k*.65,.0014),clothpt(i+.44*k+1,4.6+k*.65,.0014),.0036,m,5)
         for i,m in enumerate([M('Cinnabar','#a53a2c',.27),M('MineralGreen','#2d6958',.34),M('Gamboge','#ca8422',.24)]):
             group("Pigments",mass=.24)
-            xx=u+.665;yy=v+.24-i*.235
-            lathe(xx,yy,z,[(.058,0),(.093,.029),(.096,.041),(.091,.041),(.074,.024)],J,28)
-            lathe(xx,yy,z,[(.07,.022),(.078,.029)],m,28)
-            # A tide mark and a short, swept arc in the wet mineral colour.
-            stain=M('WashEdge'+str(i),['#73291f','#1c4737','#9f5b23'][i],.24)
-            for n in range(18):
-                a=n*.251+i
-                k=.062+.005*sin(a*3.6)
-                line((xx+k*cos(a),yy+k*sin(a),z+.0294),(xx+k*cos(a+.23),yy+k*sin(a+.23),z+.0294),.00125,stain)
-            for n in range(7):
-                a=n*.145+1.83*i;k=.031+.003*sin(n)
-                ball(p(xx+k*cos(a),yy+k*sin(a),z+.0293),(.0038,.002,.00082),stain,7,3)
+            xx=u+.665+(.015,-.021,.009)[i];yy=v+.24-i*.235+(0,.006,.015)[i]
+            lathe(xx,yy,z,[(.036,0),(.043,0),(.044,.004),(.043,.007),(.056,.009),(.069,.014),(.084,.023),(.091,.031),(.096,.04),(.095,.0416),(.093,.042),(.091,.041),(.086,.034),(.080,.029),(.066,.021),(.049,.017),(.032,.016)],J,72)
+            lathe(xx,yy,z,[(.0939,.036),(.095,.0381)],M('CeladonRim','#809a87',.26),72)
+            H=(.0284,.0256,.0302)[i];R0=.08+(H-.029)*1.55
+            lathe(xx,yy,z,[(R0-.008,H-.004),(R0+.001,H+.0011),(R0-.001,H+.00056),(R0-.005,H+.00007),(.063,H),(.035,H)],m,72)
+            # Flat ribbons represent partially dissolved colour along three wet brush sweeps.
+            stain=M('WashEdge'+str(i),['#843625','#235649','#b17425'][i],.32)
+            milk=M('WashLight'+str(i),['#bd5744','#477966','#d19838'][i],.30)
+            for n in range(9):
+                pts=[];a0=i*1.83+n*2.41
+                for j in range(33):
+                    f=j/32;a=a0+(.54+.31*(n%5))*f
+                    r=(.056-.0056*n)+.009*cos(a*1.94+n)+.002*sin(10*f)
+                    gap=(.00023+.0016*(n%4==0))*sin(pi*f)**.72
+                    for q in (-1,1):pts.append(p(xx+(r+q*gap)*cos(a),yy+(r+q*gap)*sin(a),z+H+.00011+.000009*n))
+                mesh(pts,[(s,s+1,s+3,s+2) for s in range(0,64,2)],milk if n%3==1 else stain)
+            for n in range(31):
+                a=n*2.39996+i;r=.068*abs(sin(n*8.38));k=.00037+.00066*(1+cos(n*3.2))
+                ball(p(xx+r*cos(a),yy+r*sin(a),z+H+.00009),(1.3*k,k,.00019),stain,6,3)
         for i in range(3):
             group("Brush",mass=.065)
             xx=u+.938+i*.06
@@ -433,25 +448,37 @@ def furnish(x,y,style):
         contour=[(-.672,.071),(-.657,.079),(-.614,.078),(-.585,.061),(-.536,.062),(-.508,.082),(-.278,.092),(-.223,.077),(-.174,.078),(-.134,.098),(.285,.111),(.358,.123),(.415,.124),(.472,.093),(.521,.094),(.548,.116),(.613,.116),(.647,.104)]
         vs=[];fs=[]
         for i,(a,r) in enumerate(contour):
-            for t in range(12):
-                k=t*pi/6
-                vs.append(p(u+a,v+r*cos(k),z+.057+(.043 if t<7 else .023)*sin(k)))
+            for t in range(36):
+                k=t*pi/18
+                vs.append(p(u+a,v+r*cos(k),z+.057+(.043 if t<19 else .023)*sin(k)))
             if i:
-                for t in range(12):
-                    l=(i-1)*12+t;h=(i-1)*12+(t+1)%12
-                    fs.append((l,h,h+12,l+12))
+                for t in range(36):
+                    l=(i-1)*36+t;h=(i-1)*36+(t+1)%36
+                    fs.append((l,h,h+36,l+36))
         mesh(vs,fs,M("QinLacquer","#301612",.24),True)
-        mesh(vs,[tuple(reversed(range(12))),tuple(range(len(vs)-12,len(vs)))],D)
+        mesh(vs,[tuple(reversed(range(36))),tuple(range(len(vs)-36,len(vs)))],D)
+        for sign in (-1,1):
+            for (a,r),(c,t) in zip(contour,contour[1:]):
+                line((u+a,v+sign*r,z+.057),(u+c,v+sign*t,z+.057),.00088,bronze)
         for a in [-.548,.54]:
             for q in [-.043,.043]:lathe(u+a,v+q,z,[(.016,.003),(.019,.013),(.012,.042)],G,10)
         for a in [-.626,.594]:
             b(u+a,v,z+.101,.016,.17,.019,D)
             b(u+a,v,z+.113,.013,.17,.005,G)
+        qstring=M("TwistedSilk","#ead7ac",.49)
         for a in range(7):
-            line((u-.626,v+(a-3)*.018,z+.116),(u+.594,v+(a-3)*.023,z+.116),.00148,P)
-            b(u+.621,v+(a-3)*.023,z+.091,.027,.014,.024,G)
+            dy=(a-3)*.023;th=.00148-a*.000098
+            line((u-.626,v+(a-3)*.018,z+.116),(u+.594,v+dy,z+.116),th,qstring)
+            line((u+.594,v+dy,z+.116),(u+.621,v+dy,z+.102),th,qstring)
+            line((u-.626,v+(a-3)*.018,z+.116),(u-.665,v+(a-3)*.018,z+.069),th,qstring)
+            lathe(u+.621,v+dy,z,[(.007,.085),(.008,.099),(.006,.103),(.004,.104)],bronze)
+            for j in range(3):
+                ball(p(u+.618+.0013*j,v+dy,z+.1032-j*.0004),(.001,.0034,.001),qstring,8,4)
         for a in [1/8,1/6,1/5,1/4,1/3,2/5,1/2,3/5,2/3,3/4,4/5,5/6,7/8]:
-            ball(p(u-.626+1.22*a,v+.065,z+.086),(.006,.007,.004),inlay,8,3)
+            X=-.626+1.22*a
+            width=next((r+(t-r)*(X-b0)/(b1-b0) for (b0,r),(b1,t) in zip(contour,contour[1:]) if b0<=X<=b1),.092)
+            k=.066+.005*a;h=.057+.043*sqrt(max(0,1-(k/width)**2))
+            ball(p(u+X,v+k,z+h),(.0065,.0065,.0025),M('Nacre','#faeaca',.247,.15),16,6)
         cup(u+.92,v-.231,z)
         # Four-string pipa with turned pegs and raised frets.
         group("Pipa",mass=1.65)
@@ -484,9 +511,21 @@ def furnish(x,y,style):
                     X=u-.32+t*.163;Y=v+.319+s*(.101+w*sin(pi*t))
                     vv.append(p(X,Y,z+.114))
             mesh(vv,[(2*j,2*j+1,2*j+3,2*j+2) for j in range(15)],ebony)
+        # Inlaid petals on the shallowly arched belly of the lute.
         for j in range(12):
-            t=j*pi/6
-            ball(p(u-.424+.028*cos(t),v+.319+.028*sin(t),z+.115),(.008,.008,.002),inlay,7,3)
+            t=j*pi/6;vv=[]
+            for k in range(13):
+                q=k/12;r=.008+.037*q
+                for s in (-1,1):
+                    l=.0056*sin(pi*q)**.68*s;rx=r*cos(t)-l*sin(t);ry=r*sin(t)+l*cos(t)
+                    vv.append(p(u-.424+rx,v+.319+ry,z+.1108+rx*.027-.16*ry*ry))
+            mesh(vv,[(n,n+1,n+3,n+2) for n in range(0,24,2)],inlay if j%2 else G)
+        ball(p(u-.424,v+.319,z+.1107),(.008,.008,.0016),lg,20,5)
+        for sg in (-1,1):
+            for a0 in [0,.0028]:
+                path=[(-.506,.064),(-.48,.119),(-.396,.17),(-.285,.186),(-.172,.163),(-.062,.113),(.042,.059),(.131,.036),(.327,.025),(.386,.035),(.46,.026)]
+                for (a,k),(t,h) in zip(path,path[1:]):
+                    line((u+a,v+.319+sg*(k-a0),z+.1068),(u+t,v+.319+sg*(h-a0),z+.1068),.00083,bronze if a0 else G)
         for i in range(4):
             a=(i-1.5)*.017;c=(i-1.5)*.012
             line((u-.352,v+.319+a,z+.142),(u+.298,v+.319+c,z+.142),.00148,P)
@@ -530,12 +569,34 @@ def furnish(x,y,style):
             a=u+.34+.198*i
             lathe(a,v-.164,z,[(.054,.001),(.083,.016),(.084,.048),(.087,.051),(.084,.057),(.054,.071),(.019,.077)],[J,lg,L][i],24)
             lathe(a,v-.164,z,[(.085,.041),(.086,.048)],G,24)
-            lathe(a,v-.164,z,[(.027,.076),(.021,.081)],inlay,16)
+            lathe(a,v-.164,z,[(.086,.048),(.0865,.0497)],ebony)
+            lathe(a,v-.164,z,[(.0845,.019),(.0845,.0203)],bronze)
+            lathe(a,v-.164,z,[(.026,.076),(.024,.0776),(.021,.0785),(.016,.0796),(.009,.0808),(.003,.081)],inlay)
+            lathe(a,v-.164,z,[(.0265,.0761),(.023,.0783)],G)
+            for c in range(8):
+                t=c*pi/4+i*.21;vs=[]
+                for h in range(17):
+                    f=h/16;k=.027+.043*f;tw=t+.19*f
+                    for side in (-1,1):
+                        w=side*.0071*sin(pi*f)**.82
+                        rad=hypot(k,w)
+                        H=.071+(.054-rad)*(.006/.035 if rad<.054 else .014/.03)
+                        vs.append(p(a+k*cos(tw)-w*sin(tw),v-.164+k*sin(tw)+w*cos(tw),z+H+.00048))
+                mesh(vs,[(j,j+2,j+3,j+1) for j in range(0,32,2)],bronze if i==0 else (G if c%2 else inlay),True)
+                ball(p(a+.049*cos(t-.265),v-.164+.049*sin(t-.265),z+.072),(.0017,.0017,.0009),G,9,4)
         group("Comb",mass=.09)
-        b(u+.588,v+.202,z+.013,.326,.057,.026,inlay)
+        band(u+.588,v+.202,z+.013,.326,.057,.026,inlay,.014,.004)
+        for edge in [-.018,.018]:
+            line((u+.436,v+.202+edge,z+.026),(u+.74,v+.202+edge,z+.026),.00082,bronze)
         for i in range(42):
-            line((u+.43+i*.0076,v+.202,z+.013),(u+.43+i*.0076,v+.078,z+.008),.0028,inlay)
-        for i in range(6):ball(p(u+.459+i*.05,v+.202,z+.026),(.012,.014,.004),G,8,4)
+            X=u+.432+i*.0076;Y=v+.078+.012*((i-20.5)/20.5)**6
+            rod(p(X,v+.18,z+.013),p(X,Y,z+.008),.00342,inlay,10,.00147)
+            ball(p(X,Y,z+.008),(.00145,.0024,.00145),inlay,8,4)
+        for i in range(6):
+            for j in range(5):
+                t=j*tau/5
+                ball(p(u+.459+i*.051+.007*cos(t),v+.202+.007*sin(t),z+.026),(.004,.004,.0013),bronze,10,4)
+            ball(p(u+.459+i*.051,v+.202,z+.026),(.004,.004,.002),lg,12,5)
         for i,m in enumerate([G,R,T,P]):
             xx=u+.967;yy=v+.292-.197*i
             start("丝线轴",xx,yy,z+.083,.124,.124,.166,.12)

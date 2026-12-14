@@ -57,6 +57,7 @@ def domestic():
         if room=='02':shift(vs,.52,-.49)
         elif room=='03':shift(vs,.07,-.17)
     def turned(x,y,z,sections,mat,N=24):
+        N=max(N,56 if max(i[1] for i in sections)>.07 else 32)
         vs=[(x+r*cos(i*tau/N),y+r*sin(i*tau/N),z+h) for h,r in sections for i in range(N)]
         fs=[(j*N+i,j*N+(i+1)%N,j*N+(i+1)%N+N,j*N+i+N) for j in range(len(sections)-1) for i in range(N)]
         mesh(vs,fs,mat,True)

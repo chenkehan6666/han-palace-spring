@@ -100,6 +100,27 @@ export function installInk({T,render,moves,toast,camera,root},album=false){
   }
   stroke.uv=uv;stroke.t=e.timeStamp;stroke.w=w;update()
  }
+ // Only ink strokes are retained. The paper, study guide and all photo inputs are excluded.
+ const draftKey='spring-drawing-v1-'+(album?'album':'easel');
+ let saving,revision=0;
+ function keepDraft(){
+  if(!dirty)return;
+  clearTimeout(saving);revision++;
+  saving=setTimeout(()=>{
+   try{localStorage.setItem(draftKey,painting.toDataURL('image/png'))}
+   catch{if(surface.visible)toast('浏览器无法暂存，请用「保存」导出作品')}
+  },260)
+ }
+ function recover(){
+  let saved;try{saved=localStorage.getItem(draftKey)}catch{}
+  if(!saved?.startsWith('data:image/png;base64,'))return;
+  const photo=new Image();
+  photo.onload=()=>{
+   if(dirty||revision||photo.width!==W||photo.height!==H)return;
+   g.drawImage(photo,0,0);dirty=true;guide=false;update();surface.visible=true
+  };
+  photo.src=saved
+ }
  function enter(){
   surface.visible=true;surface.updateWorldMatrix(true,true);abort=new AbortController();
   root.innerHTML='<div class="tools" id="inks">'+palette.map(([n,c],i)=>'<button class="swatch" data-ink="'+i+'" style="background:'+c+'" title="'+n+'" aria-label="'+n+'"></button>').join('')+'<input style="width:80px;accent-color:#ecd198" aria-label="笔锋粗细" type="range" min="3" max="56" value="'+r+'"><button id="wash">淡染</button><button id="dry">擦除</button><button id="guide">临摹</button><button id="undoInk">撤销</button><button id="freshInk">换纸</button><button id="saveInk">保存</button></div>';
@@ -112,16 +133,17 @@ export function installInk({T,render,moves,toast,camera,root},album=false){
   sync();
   root.querySelector('input').oninput=e=>r=+e.target.value;
   $('guide').onclick=()=>{guide=!guide;sync()};
-  $('undoInk').onclick=()=>{if(history.length){g.putImageData(history.pop(),0,0);update()}};
-  $('freshInk').onclick=()=>{keep();g.clearRect(0,0,W,H);guide=false;dirty=true;sync()};
+  $('undoInk').onclick=()=>{if(history.length){g.putImageData(history.pop(),0,0);update();keepDraft()}};
+  $('freshInk').onclick=()=>{keep();g.clearRect(0,0,W,H);guide=false;dirty=true;sync();keepDraft()};
   $('saveInk').onclick=()=>{let a=document.createElement('a');a.href=out.toDataURL();a.download=album?'春晓字帖.png':'绢本写意.png';a.click()};
-  for(let [k,f] of [['pointerdown',down],['pointermove',move],['pointerup',()=>stroke=null],['pointercancel',()=>stroke=null]])el.addEventListener(k,f,{signal:abort.signal});
+  function finish(){if(stroke){stroke=null;keepDraft()}}
+  for(let [k,f] of [['pointerdown',down],['pointermove',move],['pointerup',finish],['pointercancel',finish]])el.addEventListener(k,f,{signal:abort.signal});
   const pos=surface.getWorldPosition(new T.Vector3());
   camera.position.copy(pos).addScaledVector(new T.Vector3(0,0,1).applyQuaternion(surface.getWorldQuaternion(new T.Quaternion())),album?1:1.15);
   if(album)camera.position.z+=.134;
   camera.lookAt(pos);camera.fov=Math.min(96,Math.max(album?42:46,(album?50:35)/camera.aspect));camera.updateProjectionMatrix();camera.updateMatrixWorld();
   el.style.cursor='crosshair';toast(album?'依浅字临写，也可点「换纸」自由挥毫':'选色落笔 · 快行收细，慢行洇开')
  }
- return {enter,leave(){stroke=null;abort?.abort();brush.visible=pointer.visible=shade.visible=false;surface.visible=dirty;root.replaceChildren()},reset(){history=[];g.clearRect(0,0,W,H);dirty=false;surface.visible=false}}
+ return {recover,enter,leave(){if(stroke)keepDraft();stroke=null;abort?.abort();brush.visible=pointer.visible=shade.visible=false;surface.visible=dirty;root.replaceChildren()},reset(){history=[];g.clearRect(0,0,W,H);dirty=false;surface.visible=false}}
 }
 export function installAlbum(ctx){return installInk(ctx,true)}

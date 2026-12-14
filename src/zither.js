@@ -85,11 +85,11 @@ export function installMusic({T,camera,render,moves,root,toast}){
  }
  function stop(){queued.forEach(clearTimeout);queued=[];voices.forEach(v=>v.stop());voices.clear()}
  function endRec(){record=false;root.querySelector('#record').textContent='记谱';root.querySelector('#record').classList.remove('on')}
- return {enter(){
+ return {enter(item){
   live=true;controller=new AbortController();
   const on=(el,k,f)=>el.addEventListener(k,f,{signal:controller.signal});
   root.innerHTML='<style>#notes{display:flex;gap:2px}#notes button{min-width:32px;padding:4px 8px;border:1px solid #fff4}</style><div class="tools"><span id="notes"></span><button id="other"></button><button id="record">记谱</button><button id="replay">回放</button><button id="quiet">止音</button></div>';
-  select(current);toast('拖过琴弦或按数字键 · 可换琵琶');
+  select(item==='Pipa'?1:item==='Guqin'?0:current);toast('拖过琴弦或按数字键 · 可切换乐器');
   root.querySelector('#other').onclick=()=>{stop();select(1-current)};
   root.querySelector('#record').onclick=e=>{stop();if(record){endRec();toast('已记下 '+events.length+' 音');return}
      events=[];record=true;started=performance.now();e.currentTarget.textContent='停止记谱';e.currentTarget.classList.add('on')};

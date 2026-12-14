@@ -1,3 +1,4 @@
+import {roomShading} from './room.js'
 import {installRide} from './ride.js'
 import {installVanity} from './vanity.js'
 import {installMusic} from './zither.js'
@@ -23,6 +24,7 @@ function resize(){
  render.setPixelRatio(Math.min(devicePixelRatio,touch?1.15:1.45,Math.sqrt(1710000/(innerWidth*innerHeight))));
 }
 let lite=new URLSearchParams(location.search).has('lite');
+const room=roomShading(T,moves,touch,lite);
 async function loadTwice(load){
  try{return await load('')}catch(first){
   await new Promise(resolve=>setTimeout(resolve,400));
@@ -54,12 +56,29 @@ async function start(){
  sun.shadow.normalBias=.021;sun.shadow.bias=-.00012;
  scene.add(sun,new T.HemisphereLight(0xfff5e5,0xffdfc3,.66));
  info(9,'铺陈山水');
- D=await loadTwice(async q=>(await required('palace.json?v=14'+(q?'&retry=1':''))).json());
+ D=await loadTwice(async q=>(await required('palace.json?v=16'+(q?'&retry=1':''))).json());
  const tl=new T.TextureLoader();
- let parts=0;
- const advance=()=>{if(!document.body.classList.contains('gallery'))info(9+Math.round(++parts*31/(D.textures.length*2-1)),'加载三维模型与材质')};
+ let parts=0,downloaded=0,total=0;
+ const report=()=>{
+  if(document.body.classList.contains('gallery'))return;
+  const fraction=downloaded/Math.max(total,1);
+  info(9+Math.round(parts*17/(D.textures.length*2-1)+Math.min(1,fraction)*30),
+   downloaded?'载入宫苑　'+(downloaded/1048576).toFixed(1)+(total?' / '+(total/1048576).toFixed(1):'')+' MB':'加载三维模型与材质')
+ };
+ const advance=()=>{parts++;report()};
  let raw=loadTwice(async q=>{
-  const a=await (await required('palace.bin.gz?v=14'+(q?'&retry=1':''))).arrayBuffer();
+  const response=await required('palace.bin.gz?v=16'+(q?'&retry=1':''));
+  total=Number(response.headers.get('content-length'))||0;downloaded=0;
+  let a;
+  if(response.body?.getReader){
+   const reader=response.body.getReader(),chunks=[];let tick=0;
+   while(true){let {value,done}=await reader.read();if(done)break;
+    chunks.push(value);downloaded+=value.length;
+    const now=performance.now();if(now-tick>110){tick=now;report()}
+   }
+   if(downloaded>total)total=downloaded;
+   report();a=await new Blob(chunks).arrayBuffer()
+  }else a=await response.arrayBuffer();
   const data=new Uint8Array(a)[0]===31?await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():a;
   if(data.byteLength!==D.objects.reduce((n,o)=>n+o[3]*16,0))throw Error('模型文件不完整');
   return data;
@@ -106,6 +125,18 @@ async function start(){
  .replace('#include <opaque_fragment>',`if(details.z>2.5)outgoingLight+=diffuseColor.rgb*vec3(.37,.31,.24);
  if(details.z>.5&&details.z<1.5)outgoingLight+=diffuseColor.rgb*vec3(.178,.194,.129);
  #include <opaque_fragment>`);
+ if((i===0||i===1)&&tx[2][0]&&!lite){
+  // Object-space grain stays with the ceramic or wood as it is picked up.
+  s.uniforms.wear={value:tx[2][0]};
+  s.vertexShader='varying vec2 wearUv;\n'+s.vertexShader.replace('details=props;', 'details=props;wearUv=(position.xy+position.z*vec2(.712,-.894))*2.63;');
+  s.fragmentShader='uniform sampler2D wear;varying vec2 wearUv;\n'+s.fragmentShader.replace('float roughnessFactor=clamp(details.x+(fiber.g-.35)*.152,.095,.98);',`
+   float grain=texture2D(wear,wearUv).g;
+   float variation=clamp(1.5*(grain-texture2D(wear,wearUv*.31).g),-.28,.28);
+   float roughnessFactor=clamp(details.x+(fiber.g-.35)*.152+.37*variation,.095,.98);
+   diffuseColor.rgb*=1.+variation*(.31+.43*details.y);
+  `);
+ }
+ room.patch(s);
  };return shaders[i]=m;
  }
  const u=new Uint16Array(geom),sn=new Int8Array(geom),by=new Uint8Array(geom),iv=new Int16Array(geom);
@@ -165,14 +196,15 @@ function windowLight(){
  const p=camera.position;
  const key=p.y>4.75?null:p.x>-5.8&&p.x<9.7&&p.z>2.0&&p.z<12.42?4:
  (p.z<-2&&p.z>-14.7?Math.abs(p.x)<9.35?5:Math.abs(p.x+20)<7.18?7:Math.abs(p.x-20)<7.18?3:null:null);
+ room.update(key,dirty,clock.value);
  if(key===bounceKey)return;
  bounceKey=key;
  if(!key){bounce.intensity=0;return}
  const [x,y,z,u,v,lux]=({
- 3:[19.68,5.01,3.1,20.6,8.76,15],
- 4:[.89,-10.23,3.48,.15,-7.34,8],
- 5:[.52,5.31,3.26,-2.83,9.05,19.5],
- 7:[-19.49,4.83,3.09,-21.85,7.89,15.5]
+ 3:[19.68,5.01,3.1,20.6,8.76,24],
+ 4:[.89,-10.23,3.48,.15,-7.34,10.5],
+ 5:[.52,5.31,3.26,-2.83,9.05,30.5],
+ 7:[-19.49,4.83,3.09,-21.85,7.89,25.5]
  })[key];
  bounce.position.copy(vec(x,y,z));bounce.target.position.copy(vec(u,v,.65));
  bounce.intensity=lux;
@@ -405,7 +437,7 @@ function leaveActivity(){
   keys={};pan=null;dirty=2;motion=0;joy.x=joy.y=0;
  }
 }
-function play(i){
+function play(i,item=null){
  if(!activities[i])return;
  leaveActivity();if($('#choices').open)$('#choices').close();
  if(workshop)workshopToggle();
@@ -419,12 +451,20 @@ function play(i){
  prevShot={pos:camera.position.clone(),q:camera.quaternion.clone(),fov:camera.fov};
  document.body.classList.add('creating');$('#experience').hidden=false;$('#actname').textContent=title;
  activity=activityCache.get(i);
- try{activity.enter();camera.updateMatrixWorld();dirty=1}catch(e){console.error(e);leaveActivity();toast('器物暂时无法使用，请复原后重试')}
+ try{activity.enter(item);camera.updateMatrixWorld();dirty=1}catch(e){console.error(e);leaveActivity();toast('器物暂时无法使用，请复原后重试')}
 }
 function setupActions(){
  // Make the persisted thread geometry visible even when walking past the silk frame.
  const sewing=installStitch({T,scene,camera,render,moves,toast,root:$('#activity'),leave:leaveActivity,swing,pose});
  sewing.prepare();activityCache.set(6,sewing);
+ for(const id of [7,9]){
+  let saved=false;
+  try{saved=!!localStorage.getItem('spring-drawing-v1-'+(id===9?'album':'easel'))}catch{}
+  if(saved){
+   const draft=activities[id][1]({T,scene,camera,render,moves,toast,root:$('#activity')});
+   draft.recover();activityCache.set(id,draft);
+  }
+ }
  $('#done').onclick=leaveActivity;
  for(let i of [3,7,6,4,1,5,9]){
   const b=document.createElement('button');b.textContent=activities[i][0];b.onclick=()=>play(i);$('#choicelist').append(b)
@@ -436,9 +476,15 @@ function setupActions(){
 }
 function controls(){
  const can=render.domElement;
+ const use={Silk_frame:6,Handscroll:7,Brush:7,Pigments:7,InkStone:7,Guqin:4,Pipa:4,BronzeMirror:3,RougeBox:3,Comb:3,DressingCasket:3,OpenAlbum:9};
+ function grab(o,hit){
+  if(!o.free)wake(o);
+  drag={body:o.body,distance:hit.distance,offset:o.group.position.clone().sub(hit.point),o};
+  o.body.angularDamping=.93;toast('松手放下'+(touch?'':' · 滚轮调节距离'))
+ }
  scenes.forEach(([s],i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>jump(i);$('nav').append(b)});
  $('#inspect').onclick=()=>jump(active,(focal+1)%3);$('#workshop').onclick=workshopToggle;$('#fly').onclick=toggleFly;$('#reset').onclick=reset;$('#help').onclick=()=>$('dialog').showModal();$('#fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
- $('#tip').textContent=touch?'点地行走 · 滑动环视 · 轻点门扇 · 拖动器物':'点击地面行走　·　拖动环视　·　轻点门扇　·　拖动器物';
+ $('#tip').textContent=touch?'点地行走 · 滑动环视 · 轻点使用 · 拖动搬物':'点击地面行走　·　拖动环视　·　轻点器物使用　·　拖动搬起';
  setTimeout(()=>$('#tip').style.opacity=0,8400);
  window.onkeydown=e=>{
  if(activity){if(e.code==='Escape'){e.preventDefault();leaveActivity()}return}
@@ -460,8 +506,9 @@ function controls(){
  if(!workshop&&(isStone(o)||(chosenStone&&o?.name?.startsWith('BoardAndGame')))){pan.stoneHit=hit;return}
  clearStone();
  if(o?.body&&!o.sign){
- if(!o.free)wake(o);drag={body:o.body,distance:hit.distance,offset:o.group.position.clone().sub(hit.point),o};
- o.body.angularDamping=.93;toast('松手放下'+(touch?'':' · 滚轮调节距离'))
+ const task=!workshop&&use[o.name.split('.')[0]];
+ if(task){pan.task=task;pan.pending=hit}
+ else grab(o,hit)
  }
  };
  let lastHover=0;
@@ -471,6 +518,10 @@ function controls(){
  return}
  if(pan.id!==e.pointerId)return;
  let dx=e.clientX-pan.x,dy=e.clientY-pan.y;pan.dist+=Math.hypot(dx,dy);pan.x=e.clientX;pan.y=e.clientY;
+ if(pan.pending){
+  if(pan.dist<8)return;
+  grab(pan.o,pan.pending);pan.pending=null
+ }
  if(drag){point(e);return}
  yaw-=dx*.004;pitch=clamp(pitch-dy*.004,-1.51,1.51);camera.rotation.set(pitch,yaw,0,'YXZ')
  };
@@ -479,6 +530,9 @@ function controls(){
  can.onpointerup=e=>{if(activity)return;
  if(!pan||e.pointerId!==pan.id)return;
  let o=pan.o;if(pan.stoneHit&&pan.dist<8){handleStone(pan.stoneHit);pan=null;return}
+ if(pan.pending&&pan.dist<8){
+  const id=pan.task;pan=null;play(id,o.name);return
+ }
  if(!o&&pan.dist<8&&!flying&&!workshop&&e.button===0)routeTap(e);
  if(o&&pan.dist<8){
  if(o.sign){o.target=o.target>.3?0:1.39;dirty=1}

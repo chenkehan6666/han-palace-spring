@@ -68,6 +68,25 @@ def material(m):
                 if t in (9,11):
                     L(q.outputs[0],p.inputs[0]);continue
                 b=N('ShaderNodeMixRGB');b.location=(-550,300);b.blend_type='MULTIPLY';b.inputs[0].default_value=.68;b.inputs[1].default_value=(*[v*1.47 for v in c],1);L(q.outputs[0],b.inputs[2]);L(b.outputs[0],p.inputs[0])
+    # Micro-roughness in metres. Use local position so dragging an object keeps its patina.
+    fired=m in ('porcelain','celadon_glaze','CeladonRim','WhitePorcelain')
+    polish=mt>.4 or 'lacquer' in m.lower() or m in ('ivory','ebony','tea_liquid','Cinnabar','MineralGreen','Gamboge')
+    if t==1 or fired or polish:
+        coord=N('ShaderNodeTexCoord');coord.location=(-1310,-660)
+        pat=N('ShaderNodeTexNoise');pat.location=(-920,-740)
+        pat.inputs['Scale'].default_value=145 if fired else 57 if mt>.4 else 33
+        pat.inputs['Detail'].default_value=4.5;pat.inputs['Roughness'].default_value=.66
+        L(coord.outputs['Object'],pat.inputs['Vector'])
+        limits=N('ShaderNodeMapRange');limits.location=(-510,-720)
+        variance=.25 if mt>.4 else .115 if fired else .17
+        limits.inputs['To Min'].default_value=max(.07,r-variance*.51)
+        limits.inputs['To Max'].default_value=r+variance*.69
+        L(pat.outputs['Fac'],limits.inputs['Value']);L(limits.outputs[0],p.inputs['Roughness'])
+        if not t:
+            grain=N('ShaderNodeBump');grain.location=(-268,-470)
+            grain.inputs['Strength'].default_value=.125 if fired else .19
+            grain.inputs['Distance'].default_value=.00033 if fired else .00048
+            L(pat.outputs['Fac'],grain.inputs['Height']);L(grain.outputs[0],p.inputs['Normal'])
     return ma
 def zone(name):
     global coll

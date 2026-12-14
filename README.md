@@ -8,13 +8,13 @@
 
 ## 宫中游艺
 
-点「游艺」选一项，或用下表的链接直接抵达。室内按 V 可在案头、全室与原机位间切换。
+轻点画架、毛笔、颜料碟、铜镜、妆盒、琴、琵琶、绣架或字帖，可直接使用器物。拖动时可把它搬起来。也可点「游艺」选一项，或用下表的链接直接抵达。室内按 V 可在案头、全室与原机位间切换。
 
 | 入口 | 可以尝试的动作 |
 | --- | --- |
 | [刺绣](https://chenkehan6666.github.io/han-palace-spring/?play=6) | 选丝线颜色，在绣面点两处落针，也可以跟着花样走针。滚轮放大细看。浏览器允许本地存储时会记住进度 |
 | [对镜梳妆](https://chenkehan6666.github.io/han-palace-spring/?play=3) | 在试妆面模或自选照片上施粉、描眉、点口脂和花钿。可卸妆、撤销、保存。照片只在当前网页内处理 |
-| [研墨作画](https://chenkehan6666.github.io/han-palace-spring/?play=7) 和 [临帖习字](https://chenkehan6666.github.io/han-palace-spring/?play=9) | 选颜料、调笔锋、拖动画线，试试淡染与临摹。离开后可回到案边看作品，刷新前可保存为 PNG |
+| [研墨作画](https://chenkehan6666.github.io/han-palace-spring/?play=7) 和 [临帖习字](https://chenkehan6666.github.io/han-palace-spring/?play=9) | 选颜料、调笔锋、拖动画线，试试淡染与临摹。回到案边可以看作品。画稿和习字分别暂存在当前浏览器，可另存为 PNG。无痕模式、浏览器存储限制和清理站点数据会影响留存 |
 | [秋千](https://chenkehan6666.github.io/han-palace-spring/?play=1) | 按住「借力」或空格，松开后随阻尼减速。拖动环顾，按「侧面看」观察座板与绳索 |
 | [抚琴](https://chenkehan6666.github.io/han-palace-spring/?play=4) | 拨弦、切换古琴与琵琶，录下音符并回放。琴音由浏览器合成 |
 | [摆棋](https://chenkehan6666.github.io/han-palace-spring/?play=5) | 点一枚棋子，再点棋盘的空交点。可自行复盘，未加入对弈程序、提子和计分。摆棋时仍能自由行走 |
