@@ -13,12 +13,38 @@ dialog{color:#34342c;background:#f8f2e3;border:1px solid #ab9769;padding:30px 36
 @media(pointer:coarse){#stick{display:grid}}
 @media(max-width:1120px){#status{display:none}nav{left:auto;right:3%;transform:none}nav button{padding:12px 13px}}
 @media(max-width:730px){header{top:21px;left:5%;right:5%}#actions{gap:5px}#actions button{width:34px;height:34px}#actions svg{width:16px}.sub,#fs{display:none!important}.title{font-size:20px}.seal{font-size:10px}nav{bottom:22px;left:3%;justify-content:space-evenly}nav button{font-size:12px;letter-spacing:0;padding:10px clamp(3px,1.45vw,7px)}footer{top:76px;bottom:auto;left:5%}#place{font-size:19px}#tip{font-size:11px;bottom:82px}#toast{top:21%}}
-#actions #compare{width:auto;min-width:64px;border-radius:32px;letter-spacing:.09em;padding:0 11px;background:#233931cd}#reference{position:fixed;right:3.1%;top:calc(4.3vh + 58px);width:min(380px,88vw);padding:13px;background:#f8efdb;color:#3d352a;box-shadow:0 4px 34px #160d0a55;border-radius:4px}#reference div{display:flex;justify-content:space-between;align-items:center;height:25px;margin-bottom:8px}#original{display:block;width:100%;aspect-ratio:1.91;object-fit:cover;cursor:zoom-in;margin-bottom:7px}#closeRef{font-size:24px;color:#66543a;text-shadow:none}#scrollView{width:95vw;padding:20px}#long{overflow-x:auto}#long img{height:min(51vh,500px);display:block}#still{display:none}.gallery #still{display:block;position:fixed;inset:0;width:100%;height:100%;object-fit:cover}.gallery #workshop,.gallery #fly,.gallery #fs,.gallery #reset,.gallery #stick,.gallery #status{display:none!important}.gallery #tip{opacity:1!important;white-space:normal;width:85%;pointer-events:auto}.gallery #tip button{text-decoration:underline}
+#actions #compare{width:auto;min-width:64px;border-radius:32px;letter-spacing:.09em;padding:0 11px;background:#233931cd}#reference{position:fixed;right:3.1%;top:calc(4.3vh + 58px);width:min(380px,88vw);padding:13px;background:#f8efdb;color:#3d352a;box-shadow:0 4px 34px #160d0a55;border-radius:4px}#reference div{display:flex;justify-content:space-between;align-items:center;height:25px;margin-bottom:8px}#original{display:block;width:100%;aspect-ratio:1.91;object-fit:cover;cursor:zoom-in;margin-bottom:7px}#closeRef{font-size:24px;color:#66543a;text-shadow:none}#scrollView{width:95vw;padding:20px}#long{overflow-x:auto}#long img{height:min(51vh,500px);display:block}#still{display:none}.gallery #still{display:block;position:fixed;inset:0;width:100%;height:100%;object-fit:cover}.gallery #workshop,.gallery #fly,.gallery #fs,.gallery #reset,.gallery #stick,.gallery #status{display:none!important}.gallery #tip{opacity:1!important;white-space:normal;width:85%;pointer-events:auto}.gallery #tip{width:fit-content;max-width:85%;padding:10px 18px;border-radius:18px;background:#172a25ed;line-height:1.75}.gallery #tip button{text-decoration:underline;color:#ffdfa4}
 @media(min-width:980px){nav{left:50%;right:auto;transform:translateX(-50%)}nav button{padding:12px 14px}}@media(max-width:979px){nav button{padding:10px 9px}}@media(max-width:730px){nav button{font-size:12px;letter-spacing:0;padding:10px 4px}#actions #compare{min-width:44px;font-size:12px;padding:0 6px}#actions{gap:4px}#actions button{width:30px;height:30px}.title{font-size:17px;letter-spacing:.12em}#reference{top:122px;right:5vw}}@media(max-width:365px){.seal{display:none}header{left:3%;right:3%}nav button{padding:10px 2px}}
+#actions #inspect{width:auto;border-radius:30px;letter-spacing:.1em;padding:0 16px;background:#283d37e6;color:#ffe6b4}
+#actions #inspect[hidden],.gallery #inspect{display:none!important}
+@media(max-width:820px){#actions #inspect{position:fixed;top:67px;right:5%;font-size:13px}}
+#actions #play,#actions #ways{width:auto;height:42px;background:#243d38eb;letter-spacing:.12em;border-radius:24px;padding:0 16px}
+#actions #play{background:#f6e9c9;color:#382a1c;text-shadow:none}
+#actions #play[hidden],.gallery #play,.gallery #ways{display:none!important}
+#experience{position:fixed;inset:0;pointer-events:none;z-index:3;touch-action:none}
+.creating header,.creating footer,.creating nav,.creating #tip,.creating #stick,.creating #shade{display:none!important}
+.creating #toast{z-index:4;max-width:80vw;white-space:normal;top:11%}
+#experience button,#experience input,#experience a,#experience select,#experience label{pointer-events:auto;touch-action:none}
+#actname,#done,.tools,#choicelist button{font:16px "Songti SC","STSong",serif;letter-spacing:.12em}
+#actname,#done{position:absolute;top:max(22px,env(safe-area-inset-top));border-radius:32px;border:1px solid #f1dbac60;background:#182e29dc;padding:11px 19px}
+#actname{left:3.2vw}#done{right:3.2vw;z-index:3}
+.tools{display:flex;position:absolute;bottom:max(3.5vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);gap:5px;width:max-content;max-width:96vw;align-items:center;justify-content:center;flex-wrap:wrap;background:#142923f0;border-radius:30px;padding:7px 9px;color:#fff8e6;border:1px solid #fce8b666;box-shadow:0 4px 16px #130b0629;backdrop-filter:blur(10px);pointer-events:auto}
+.tools button{min-height:36px;padding:8px 12px;border-radius:22px;white-space:nowrap;letter-spacing:.05em}
+.tools button:hover,.tools button:active{background-color:#557162;color:white}
+.tools button.on{background:#f6e9c9;color:#302119;text-shadow:none}
+.tools button.swatch,.tools .swatch{width:28px;height:28px;min-height:0;padding:0;margin:0 3px;border-radius:50%;border:1px solid #f7e9cbad}
+.tools .swatch.on{box-shadow:0 0 0 2px #19362e,0 0 0 4px #f7e9cb}
+#choicelist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#choicelist button{position:relative;right:0;top:0;padding:19px 9px;border-radius:4px;color:#fff4d6;background:#264b42}
+#choicelist button:hover{background:#853d2c}
+@media(max-width:1100px){#actions #play,#actions #ways,#actions #inspect{font-size:13px;padding:0 12px}#actions{gap:5px}}
+@media(max-width:860px){#actions #ways,#actions #play,#actions #inspect{position:fixed;top:73px;height:34px}#actions #ways{left:5%}#actions #play{left:calc(5% + 84px)}#actions #inspect{right:5%}.tools{font-size:13px;gap:2px;padding:5px;border-radius:19px}.tools button{padding:6px 9px;min-height:32px}.tools .swatch{max-width:23px;max-height:23px}.creating #toast{font-size:12px;top:16%}}
+@media(max-width:520px){#actions #fs,#actions #reset{display:none!important}.title{font-size:17px}.seal{font-size:9px;margin-left:5px}#actions #compare{min-width:0;padding:0 8px}#actions button{width:31px;height:31px}#actions{gap:4px}#actname,#done{font-size:14px;padding:10px 15px}}
+@media(max-width:365px){#actions #workshop{display:none}}
 </style></head>
 <body><img id="still" alt="宫苑机位实景截图"><div id="shade"></div>
 <header><div><div class="brand"><div class="title">汉宫春晓图</div><span class="seal">入画</span></div><div class="sub">SPRING DAWN &nbsp; / &nbsp; HAN PALACE</div></div>
-<div id="actions"><button id="compare" aria-label="原卷对照" title="查看原卷对应局部">对卷</button>
+<div id="actions"><button id="ways" aria-label="游艺">游艺</button><button id="play" hidden></button><button id="inspect" hidden>近看案头</button><button id="compare" aria-label="原卷对照" title="查看原卷对应局部">对卷</button>
 <button id="workshop" title="构件实验 B" aria-label="构件实验"><svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5Zm-9 5v10l9 5 9-5V7M12 12v10M7.5 4.5l9 5"/></svg></button>
 <button id="fly" title="切换飞行或步行 F" aria-label="切换飞行或步行"><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8-8-2Zm8 2L21 3"/></svg></button>
 <button id="reset" title="复原陈设 R" aria-label="复原陈设"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
@@ -28,11 +54,13 @@ dialog{color:#34342c;background:#f8f2e3;border:1px solid #ab9769;padding:30px 36
 <nav aria-label="宫苑各景"></nav><div id="tip"></div><div id="toast"></div><div id="stick"><b></b></div>
 <dialog><button aria-label="关闭" onclick="this.parentNode.close()">×</button><h2>游苑小记</h2>
 <p>取意明代仇英《汉宫春晓图》。循御沟入苑，穿过垂花与朱栏，去看画案上未收的笔墨。画中人物隐去，庭院的背面和距离按通行需要推演。</p><hr>
-<p>点击地面自动绕行，再点可改道。拖动画面环视，W A S D 或方向键行走，按方向键可中断自动行走，按住 Shift 加速。手机用左侧摇杆。按 F 腾空，朝视线方向前进，Q 下降，E 上升。点下方景名可直接抵达。</p>
-<p>靠近后拖动器物，滚轮调远近，松手落下。轻点格扇开合，点秋千轻推。按 R 复原。按 H 收起或显示界面。</p>
+<p>右上角「游艺」可试妆、作画、刺绣、弹琴、摆棋或荡秋千。试妆只在浏览器处理你主动选取的照片。<br>点击地面自动绕行，再点可改道。拖动画面环视，W A S D 或方向键行走，按方向键可中断自动行走，按住 Shift 加速。手机用左侧摇杆。按 F 腾空，朝视线方向前进，Q 下降，E 上升。点下方景名可直接抵达。</p>
+<p>靠近后拖动器物，滚轮调远近，松手落下。轻点格扇开合，点秋千轻推。室内可用右上方的近看按钮或按 V 切换案头与全室。棋盘上点棋子，再点空交点可移子。按 R 复原。按 H 收起或显示界面。</p>
 <p>立方体按钮或 B 进入构件实验，飞行中可拖动屋顶、墙体、花木等模型组合。组合按简化包围盒受重力影响，原地通行边界保留。退出实验或切换地点会复原现场。</p><p><a href="https://digitalarchive.npm.gov.tw/Collection/Detail/3672?dep=P" target="_blank" rel="noopener">故宫藏品</a>　<a href="https://github.com/chenkehan6666/han-palace-spring" target="_blank" rel="noopener">工程与考据</a></p></dialog>
 <div id="wait"><span>汉宫春晓图</span><div id="meter"><div id="bar"></div></div><p id="progress">展开宫苑</p></div>
 <aside id="reference" hidden><div><span id="caption"></span><button id="closeRef" aria-label="收起原卷">×</button></div><img id="original" src="scroll.jpg" alt="原卷局部"><small>点击展开全卷　·　台北故宫博物院藏</small></aside>
 <dialog id="scrollView"><button onclick="this.parentNode.close()" aria-label="关闭全卷">×</button><h2>汉宫春晓</h2><div id="long"><img src="scroll.jpg" alt="仇英《汉宫春晓》全卷"></div><p>由右至左横向滚动　·　明 仇英　绢本 30.6 × 574.1 厘米　·　<a target="_blank" rel="noopener" href="https://digitalarchive.npm.gov.tw/Collection/Detail/3672?dep=P">国立故宫博物院 故画001038</a>　·　<a href="https://commons.wikimedia.org/wiki/File:Qiu_Ying_Spring_morning_in_the_Han_palace.jpg" target="_blank" rel="noopener">图像来源</a></p></dialog>
-<script defer src="./app.js"></script></body></html>
+<section id="experience" hidden><span id="actname"></span><button id="done">返回宫苑　×</button><div id="activity"></div></section>
+<dialog id="choices"><button onclick="this.parentNode.close()" aria-label="关闭游艺">×</button><h2>宫中游艺</h2><div id="choicelist"></div><p>点选一项，直接到画中动手体验。再点「返回宫苑」即可继续游览。</p></dialog>
+<script defer src="./app.js?v=14"></script></body></html>
 

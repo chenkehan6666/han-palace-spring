@@ -4,7 +4,20 @@
 
 ![写照案与梅屏，直接截自互动场景](views/7.jpg)
 
-从主庭步入殿阁，或用底部的九个景名切换视点。第一次加载需下载约 40 MB 的模型、贴图、天光和原画。画面出现后点右上角「对卷」，查看与当前景点有关的原画局部，再点小图横向展读。原作参考页保留画中人物，三维现场无人。
+从主庭步入殿阁，或用底部的九个景名切换视点。第一次加载需下载约 45 MB 的模型、贴图、天光和原画。点「对卷」查看对应的原画局部，再点小图横向展读。原作参考页保留画中人物，漫游现场无人。
+
+## 宫中游艺
+
+点「游艺」选一项，或用下表的链接直接抵达。室内按 V 可在案头、全室与原机位间切换。
+
+| 入口 | 可以尝试的动作 |
+| --- | --- |
+| [刺绣](https://chenkehan6666.github.io/han-palace-spring/?play=6) | 选丝线颜色，在绣面点两处落针，也可以跟着花样走针。滚轮放大细看。浏览器允许本地存储时会记住进度 |
+| [对镜梳妆](https://chenkehan6666.github.io/han-palace-spring/?play=3) | 在试妆面模或自选照片上施粉、描眉、点口脂和花钿。可卸妆、撤销、保存。照片只在当前网页内处理 |
+| [研墨作画](https://chenkehan6666.github.io/han-palace-spring/?play=7) 和 [临帖习字](https://chenkehan6666.github.io/han-palace-spring/?play=9) | 选颜料、调笔锋、拖动画线，试试淡染与临摹。离开后可回到案边看作品，刷新前可保存为 PNG |
+| [秋千](https://chenkehan6666.github.io/han-palace-spring/?play=1) | 按住「借力」或空格，松开后随阻尼减速。拖动环顾，按「侧面看」观察座板与绳索 |
+| [抚琴](https://chenkehan6666.github.io/han-palace-spring/?play=4) | 拨弦、切换古琴与琵琶，录下音符并回放。琴音由浏览器合成 |
+| [摆棋](https://chenkehan6666.github.io/han-palace-spring/?play=5) | 点一枚棋子，再点棋盘的空交点。可自行复盘，未加入对弈程序、提子和计分。摆棋时仍能自由行走 |
 
 ## 走进画里
 
@@ -35,9 +48,10 @@
 
 ## 可编辑工程与开发
 
-- 打开 `HanPalace.blend`，用 Blender 4.3.2 构建，实体几何可从任意机位查看。文件内置材质与八个摄影机。物理交互的完整操作在网页中。
+- 打开 `HanPalace.blend`，用 Blender 4.3.2 构建，实体几何可从任意机位查看。文件内置材质与 12 台摄影机，09 至 12 号分别拍摄琴弦、画案、妆奁与棋子。游艺、笔迹与刺绣进度由网页实现。
 - 网页由同一批几何数据生成。`palace.json` 记录物件、材料、铰链和碰撞边界，`palace.bin.gz` 存放逐角点的顶点、法线、遮蔽与 UV 数据。重新生成时，先备份自己改过的工程，在仓库根目录运行 `blender -b --factory-startup --python-exit-code 1 -P src/build.py`。这会覆盖现有工程和网页几何数据，直接在 Blender 中的后续手工修改不会自动同步。
 - 本地预览在仓库根目录执行 `python3 -m http.server 8615 --bind 127.0.0.1`。修改脚本后进入 src，执行 `npm ci` 和 `npx esbuild main.js --bundle --minify --legal-comments=linked --outfile=../app.js`。生产网页不需要 Node.js。
-- 73 组物件使用盒形近似、质量、摩擦与重力，棋子随棋盘移动。8 扇门用受限转轴动画，秋千用阻尼摆，布与叶按风场位移，水面用动态平面反射。实验模式按建模组合移动，静态边界仍在原处，不模拟建筑破坏、布料接触、精确榫接受力或流体。
+- 原创织物和山水纹样在 `src/craft/patterns.cjs`。可在仓库根目录运行 `npm ci --prefix src/craft`，再执行 `node src/craft/patterns.cjs maps` 生成贴图。
+- 178 组物件使用盒形近似、质量、摩擦与重力，包含 60 枚独立棋子。8 扇门用受限转轴动画，秋千用阻尼摆，布与叶按风场位移，水面用动态平面反射。实验模式按建模组合移动，静态边界仍在原处，不模拟建筑破坏、布料接触、精确榫接受力或流体。
 - 网页使用 [Three.js](src/three-LICENSE.txt) 和 [cannon-es](src/cannon-es-LICENSE.txt)。[Poly Haven](https://polyhaven.com/license) 的 CC0 资产含 wood_table_001、grey_plaster、slate_floor_02、brown_mud_leaves_01、rock_face、stone_tiles_02、weathered_brown_planks、sandstone_blocks_05 和 kloofendal_48d_partly_cloudy_puresky。
 

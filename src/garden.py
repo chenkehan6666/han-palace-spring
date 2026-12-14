@@ -4,6 +4,12 @@ def frontpanels(x,y,W,pitch,bays):
     for sign in (-1,1):
         for j in range(bays//2):
             cx=x+sign*(W-(j+.5)*pitch)
+            # The gaming bay is open to the courtyard above the low rail.
+            if bays==5 and j==1:
+                block(cx,y,.79,pitch-.16,.12,.61)
+                for z,h,m in [(.73,.46,'jade'),(.738,.364,'gold'),(.738,.32,'reedSilk'),(.526,.06,'red'),(.963,.07,'red'),(1.17,.051,'red')]:
+                    box((cx,y,z),(pitch-.236,.104+(h<.43)*.01+(h<.36)*.01,h),m)
+                continue
             block(cx,y,1.98,pitch-.16,.135,3)
             for k in range(4):
                 q=pitch*.25;u=cx+(k-1.5)*q
@@ -34,7 +40,7 @@ def rail(x,y,X,Y,z=.48):
         beam(a(p,.343),a(p+1/n,.343),.07,.49,'jade')
         beam(a(p+.044/n,.348),a(p+.956/n,.348),.078,.391,'gold')
         beam(a(p+.061/n,.348),a(p+.939/n,.348),.081,.358,'reedSilk')
-        for k in range(6):ball(a(p+(k+.5)/n,.35),(.033,.044,.033),'gold',7,4)
+        for k in range(6):ball(a(p+(k+.5)/(6*n),.35),(.055,.055,.038),'gold',10,5)
     for h,w,m in [(.17,.072,'red'),(.58,.085,'red'),(.635,.024,'gold'),(.755,.094,'red')]:beam(a(0,h),a(1,h),w,w,m)
 def steps(x,y,w):
     for i in range(2):
@@ -112,7 +118,7 @@ for x,y,w,d,st,ft,nm in [(0,9,16,8,0,1,'02 · 弈棋与织绣'),(-20,8,12,7,1,0,
         block(x+s*W,y,2,.34,.34,3.2)
         lantern(x+s*(W-.62),y-D-.56,3.38)
         drape(x+s*W,y-D-.18,1.26,-s)
-        if st!=2:door(x+s*(pitch*.5-.175),y-D,pitch*.5-.19,-s,1.18 if not st else .93)
+        if st!=2:door(x+s*(pitch*.5-.175),y-D,pitch*.5-.19,-s,1.45 if not st else 1.26)
     if 'furnish' in globals():furnish(x,y,ft)
 zone('06 · 水廊')
 slab(18,-6,2.5,6,.14,'stone')
@@ -195,9 +201,18 @@ for x in (26.58,29.42):
     mesh([(x,-8.5,5.42),(x+.76,-8.5,5.28),(x,-8.5,5.07)],[(0,1,2)],'silk')
     ball((x+.17,-8.5,5.25),(.071,.016,.071),'red')
 rod((26.31,-8.5,4.04),(29.69,-8.5,4.04),.096,'red',12)
+for u in (27.5,28.5):
+    for q in (-.058,.058):
+        rod((u+q-.014,-8.5,4.04),(u+q+.014,-8.5,4.04),.12,'gold',22)
 group('Swing',0,[28,-8.5,0,0])
 for x in (27.5,28.5):rod((x,-8.5,.65),(x,-8.5,4.04),.021,'silk',8)
 box((28,-8.5,.67),(1.28,.43,.085),'wood')
+for a in [27.5,28.5]:
+    for i in range(13):
+        rod((a,-8.5,.73+i*.019),(a,-8.5,.745+i*.019),.036,'red' if i%4 else 'gold',12)
+    for q in [-1,1]:
+        rod((a,-8.5,1.05),(a,-8.5+q*.176,.65),.014,'reedSilk')
+        ball((a,-8.5+q*.176,.706),(.03,.03,.031),'gold',10,5)
 zone('09 · 远山与宫垣')
 M('distant','#4f766e');M('mist','#567168')
 group('Land')
@@ -244,14 +259,14 @@ for sector in range(12):
         z=rand.uniform(3.15,8.4);rad=rand.uniform(1.68,3.42)
         rod((x,y,-1.22),(x,y,z),.29,'dark',5,.105)
         mat='Grove'+str(rand.randrange(5))
-        for j in range(5):
-            b=rad*rand.uniform(.65,1.18);u=x+rad*cos(j*1.4)*.68;v=y+rad*sin(j*1.4)*.68
+        for j in range(9):
+            b=rad*rand.uniform(.47,.925);u=x+rad*cos(j*1.4)*.68;v=y+rad*sin(j*1.4)*.68
             a=z+rand.uniform(-.98,1.55)
-            vs=[(u,v,a+b*.65),(u,v,a-b*.43)]
+            vs=[(u,v,a+b*.54),(u,v,a-b*.58)]
             fs=[]
             for q in range(11):
                 r0=b*rand.uniform(.61,1.3);t0=q*tau/11
-                vs.append((u+r0*cos(t0),v+r0*sin(t0),a+rand.uniform(-.42,.44)))
+                vs.append((u+r0*cos(t0),v+r0*sin(t0),a+rand.uniform(-.64,.66)))
                 fs.extend([(0,2+q,2+(q+1)%11),(1,2+(q+1)%11,2+q)])
             mesh(vs,fs,mat,True)
 zone('12 · 汀芷')
@@ -293,7 +308,16 @@ for x,y,w in [(-20,4.5,12),(0,5,16),(20,4.5,12)]:
                 box((q,y+.081,2.41),((b-a)/4-.04,.012,1.94),'ricePaper')
     # rear paper, facing garden
     for i in range(m):
-        box((x+w*((i+.5)/m-.5),y+(8 if w==16 else 7)+.014,2.48),(w/m-.245,.009,1.845),'ricePaper')
+        cy=y+(8 if w==16 else 7)
+        opening=(i==1 or (w==16 and i==3))
+        hh=.89 if opening else 1.74
+        box((x+w*((i+.5)/m-.5),cy+.014,3.37-hh*.5),(w/m-.245,.009,hh),'ricePaper')
+        if opening:
+            box((x+w*((i+.5)/m-.5),cy,2.49),(w/m-.222,.122,.063),'dark')
+            box((x+w*((i+.5)/m-.5),cy-.03,1.605),(w/m-.205,.281,.061),'wood')
+    if x==-20:
+        for a in [x-1.91,x+1.91]:
+            for z in [1.3,1.66,1.98,2.30,2.62,2.94,3.26]:ball((a,y-.197,z),(.029,.014,.054),'gold',9,5)
 def vase(x,y):
     group('Lotus_stone_pedestal')
     p=[(0,.455),(.08,.446),(.115,.35),(.176,.315),(.3,.185),(.52,.146),(.616,.305),(.665,.348),(.702,.212),(.826,.203),(.976,.519),(1.12,.57),(1.145,.603)]
@@ -308,7 +332,7 @@ for xx in [-2,6]:vase(xx,-12.94)
 for xx in [-6.6,10.33]:
     yy=-7.25
     garden(xx,yy,2.24,2.24)
-    group('Guarded_plum');tree(xx,yy,.11,.92,'plum');block(xx,yy,.59,2.22,2.22,1.18)
+    group('Guarded_plum');tree(xx,yy,.11,.92,'evergreen');block(xx,yy,.59,2.22,2.22,1.18)
     for j in range(4):
         def ln(u,d,z):
             return xx+u*cos(pi*j/2)-d*sin(pi*j/2),yy+u*sin(pi*j/2)+d*cos(pi*j/2),z
@@ -316,18 +340,9 @@ for xx in [-6.6,10.33]:
             r=k/5-1;rod(ln(r,1,.13),ln(r*.76,.76,1.63),.019 if k%10 else .037,'red',6)
         for z in [.22,.42,1.36,1.49]:
             d=1-.24*(z-.13)/1.5;beam(ln(-d,d,z),ln(d,d,z),.048,.055,'red')
-# Additional embroidery frame, adjacent to the Weiqi group
-group('Silk_frame',mass=11.5)
-for x in [-6.3,-4.55]:
-    for y in [9.23,10.04]:
-        box((x,y,.94),(.055,.065,.92),'red')
-        box((x,y,.52),(.122,.114,.08),'gold')
-    rod((x,9.12,1.421),(x,10.17,1.421),.055,'red',12)
-for y in (9.23,10.04):beam((-6.32,y,1.407),(-4.54,y,1.407),.049,.078,'red')
-box((-5.425,9.64,1.424),(1.74,.771,.01),'jade')
-for j in range(9):
-    u=-6.119+j*.166;v=9.636+.179*cos(j*1.32)
-    for k in range(6):ball((u+.039*cos(tau*k/6),v+.039*sin(tau*k/6),1.432),(.025,.023,.004),'paper' if j%2 else 'silk',7,4)
+zone('02 · 弈棋与织绣')
+needlework()
+zone('13 · 卷中细部')
 # Spring courtyard: pierced stone and basin catching blossoms
 for x,y,z,r in [(-11.25,2.94,0,1.77),(13,1.05,0,1.64),(27,1.95,0,1.16)]:
     group('Celadon_rock' if x<0 else 'Upright_rock')

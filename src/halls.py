@@ -7,6 +7,7 @@ def hall(x,y,w,d,style):
         u,v=((a,b),(-b,a),(-a,-b),(b,-a))[i]
         return x+u,y+v,z
     red,wood,teal,tile,tile2,gold,stone='red','dark','jade','tile','ridge','gold','stone'
+    if style==1 and x<0:red=M('GreenLacquer','#325448',.44)
     if style==2:red=M('pinePaint','#394843',.49)
     if style != 1:
         tile=M('GlazedPan','#344f4d',rough=.44)
@@ -174,6 +175,25 @@ def hall(x,y,w,d,style):
                 for off in [-.073,.073]:
                     bar(c,edge+off,1.027,unit-.141,.035,.65,wood)
                     bar(c,edge+off*1.22,1.027,unit-.224,.014,.57,red)
+                if i==2 and style in (0,1):
+                    paint='red' if x>=0 else 'dark'
+                    for h in (1.73,1.86,2.325,2.46,2.55,3.11,3.24):
+                        bar(c,edge,h,unit-.052,.063,.024,paint)
+                    for l in [-.38,-.24,.24,.38]:
+                        bar(c+l*unit,edge,2.49,.023,.059,1.684,paint)
+                    if x>0 or style==0:
+                        for l in [-.12,0,.12]:
+                            bar(c+l*unit,edge,2.49,.016,.047,1.687,paint)
+                        for k1 in range(12):
+                            bar(c,edge,1.705+k1*.142,unit-.06,.041,.013,paint)
+                    else:
+                        for off in [-.064,.064]:
+                            for l in [-.32,.32]:
+                                for zz in [1.8,3.18]:
+                                    for q1 in (-1,1):
+                                        strut(rot(c+l*unit-.087,edge+off,zz,i),rot(c+l*unit,edge+off,zz+q1*.089,i),.012,gold)
+                                        strut(rot(c+l*unit+.087,edge+off,zz,i),rot(c+l*unit,edge+off,zz+q1*.089,i),.012,gold)
+                    continue
                 for h in (1.85,2.0,3.,3.15):
                     bar(c,edge,h,unit-.045,.06,.035,wood)
                 for l in (-.3,-.165,.165,.30):

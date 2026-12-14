@@ -77,11 +77,13 @@ class _Garden:
         for i in range(n):
             t=h+i*_gt/n
             k=r*self.u(.86,1.16)
-            for j in [-.42,.42]:
+            for j in [-.36,.0,.36]:
+                k0=k;k*=.79 if j else 1
                 b=_gc(t+j*_gt/n)*k
                 c=_gs(t+j*_gt/n)*k
                 v.append(_gadd(_gmove(p,a,b*_gc(tilt),-b*_gs(tilt)+k*self.u(.32,.63)),_gv(a+1.571,c)))
-            f.append((0,2*i+1,2*i+2))
+                k=k0
+            f.append((0,3*i+1,3*i+2,3*i+3))
         self.elem(m,v,f)
     def flush(self):
         for m,(vs,fs) in self.buf.items():
@@ -170,7 +172,7 @@ def tree(x,y,z,s,kind):
                     g.stem([f,arc(.25),arc(.5),arc(.75),arc(1)],[.011,.009,.007,.005,.003],_gLF[1],3)
                     for ii in range(35):
                         ft=ii/35
-                        g.leaf(arc(ft),d+2.4*ii,u(.075,.20),u(.022,.042),u(-.24,-.075),g.r.choice(_gWILLOW))
+                        g.leaf(arc(ft),d+2.4*ii,u(.075,.20),u(.009,.018),u(-.24,-.075),g.r.choice(_gWILLOW))
             elif pine:
                 for l in range(4):
                     f=(w,v,w,w)[l]
@@ -187,7 +189,7 @@ def tree(x,y,z,s,kind):
                         t=d+2.4*ii
                         r=u(.085,.342)
                         rise2=.198-r*.54+u(-.065,.067)
-                        g.leaf(c,t,r,.042,rise2,g.r.choice(_gPINE))
+                        g.leaf(c,t,r,.023,rise2,g.r.choice(_gPINE))
                         p2=_gmove(c,t,.64*r,.68*rise2+.021)
                         for it in range(6):
                             aa=t+u(-1.63,1.63)
@@ -195,7 +197,7 @@ def tree(x,y,z,s,kind):
                             dz=u(-.053,.16)
                             twig_base=_gmove(p2,t,u(-.036,.063),u(-.032,.052))
                             p3=_gmove(twig_base,aa,dx,dz)
-                            p4=_gmove(twig_base,aa+1.56,u(.027,.074),u(.011,.052))
+                            p4=_gmove(twig_base,aa+1.56,u(.012,.029),u(.011,.052))
                             g.elem(g.r.choice(_gPINE),[twig_base,p3,p4],[(0,1,2)])
             else:
                 for l in range(3):
@@ -208,7 +210,9 @@ def tree(x,y,z,s,kind):
                         c=tuple((1-u0)*a+u0*b for a,b in zip(f,t))
                         b0=d+2.4*ii
                         g.leaf(c,b0,u(.09,.174),.032,u(-.06,.11),g.r.choice(_gLF))
-                        g.bloom(_gmove(c,b0+1,.04,.024),b0,u(.055,.100),g.r.choice(_gPL),u(.15,1.78))
+                        if kind=='evergreen' or (s>.5 and ii%3==0):
+                            g.leaf(c,b0+1.35,u(.09,.182),.039,u(-.09,.066),g.r.choice(_gLF));continue
+                        g.bloom(_gmove(c,b0+1,.04,.024),b0,u(.028,.052),g.r.choice(_gPL),u(.15,1.78))
     g.flush()
 
 

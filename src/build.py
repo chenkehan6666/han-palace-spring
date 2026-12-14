@@ -15,15 +15,18 @@ def M(name,col,rough=.7,metal=0):
     return name
 for k,c in dict(red='9a3825',dark='643e2a',wood='aa683c',gold='e4b566',jade='32786f',blue='2f4b59',tile='405052',ridge='637775',plaster='e8d9bd',stone='cdc6b4',paper='f4e6c8',silk='f8cf86',porcelain='c4ded4',ink='232321',yard='c4b8a0',soil='87785a',deck='926144',pond='428078',lamp='ffcb79',cliff='858478',basewall='988e7c',clothSage='91b6ac',clothIvory='eddfbd').items():
     M(k,'#'+c,.28 if k in ('gold','porcelain') else .47 if k in ('red','dark','wood','jade','tile','pond') else .78,.68 if k=='gold' else 0)
-TEX=['','wood_table_001','grey_plaster','slate_floor_02','brown_mud_leaves_01','rock_face','stone_tiles_02','weathered_brown_planks','sandstone_blocks_05']
+TEX=['','wood_table_001','grey_plaster','slate_floor_02','brown_mud_leaves_01','rock_face','stone_tiles_02','weathered_brown_planks','sandstone_blocks_05','lotus_tapestry','cloud_damask','river_silk']
 def tex(m):
+    if m.startswith('silk_carpet') or m=='BrocadeRug':return 9
+    if m in ('silk_oxblood','silk_indigo','clothIvory','clothSage','silk_ochre','FeltSatin','SilkenBorder','SatinEmbroidered','Damask','SilkBolt','silk_green','silk_bolt','silk_red','NeedleworkSilk','silk_work','silk_peach'):return 10
+    if m=='silk_screen':return 11
     if m in ('red','dark','wood','jade','blue','reedDark','pinePaint','cedar') or any(n in m.lower() for n in ['timber','walnut','mahogany','lacquer','woodgrain','rosewood','ebony']):return 1
     if m in ('paper','ricePaper','silk','reedSilk','ochre','clothSage','clothIvory') or 'cloth' in m or 'Silk' in m or 'silk_' in m:return 2
     if m.startswith('Paver'):return 2
     if m in ('tile','ridge','stone','plaster','GlazedPan','GlazedCover'):return 2
     if 'rock' in m.lower() or 'bark' in m.lower() or 'limestone' in m.lower():return 5
     return dict(yard=3,soil=4,cliff=5,terrace=6,deck=7,basewall=8).get(m,0)
-uvscale=[1,1.22,1.25,3.8,2.8,2.6,3.6,2.5,2.8]
+uvscale=[1,1.22,1.25,3.8,2.8,2.6,3.6,2.5,2.8,1,.49,1]
 def rgb(c):
     return [((i/255+.055)/1.055)**2.4 for i in bytes.fromhex(c.strip('#'))[:3]]
 blm={};imgs={}
@@ -35,6 +38,18 @@ def material(m):
     nt=ma.node_tree;N=nt.nodes.new;L=nt.links.new
     p=nt.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1)
     p.inputs['Roughness'].default_value=r;p.inputs['Metallic'].default_value=mt
+    if t in (9,10,11):
+        p.inputs['Sheen Weight'].default_value=.22 if t!=11 else .11
+        p.inputs['Sheen Roughness'].default_value=.67
+    if 'lacquer' in m.lower() or m in ('celadon_glaze','porcelain','QinLacquer','BronzeGlass'):
+        p.inputs['Coat Weight'].default_value=.24
+        p.inputs['Coat Roughness'].default_value=.18
+    if m in ('ricePaper','WindowSilk'):
+        p.inputs['Emission Color'].default_value=(*c,1);p.inputs['Emission Strength'].default_value=.36
+    if m in ('porcelain','celadon_glaze'):
+        p.inputs['IOR'].default_value=1.51
+        p.inputs['Subsurface Weight'].default_value=.08
+        p.inputs['Subsurface Scale'].default_value=.004
     if m=='lamp':
         p.inputs['Emission Color'].default_value=(*c,1);p.inputs['Emission Strength'].default_value=2
     if m=='pond':
@@ -50,6 +65,8 @@ def material(m):
                 q.image.colorspace_settings.name='Non-Color'
                 b=N('ShaderNodeNormalMap');b.location=(-550,-100);b.inputs[0].default_value=.5;L(q.outputs[0],b.inputs[1]);L(b.outputs[0],p.inputs['Normal'])
             else:
+                if t in (9,11):
+                    L(q.outputs[0],p.inputs[0]);continue
                 b=N('ShaderNodeMixRGB');b.location=(-550,300);b.blend_type='MULTIPLY';b.inputs[0].default_value=.68;b.inputs[1].default_value=(*[v*1.47 for v in c],1);L(q.outputs[0],b.inputs[2]);L(b.outputs[0],p.inputs[0])
     return ma
 def zone(name):
@@ -115,7 +132,7 @@ def ball(center,radii,mat,n=10,rings=6):
 def block(x,y,z,w,d,h,walk=True):blocks.append([x,y,z,w,d,h,walk])
 def floor(x,y,z,w,d):
     floors.append([x,y,z,w,d]);block(x,y,z-.14,w,d,.28,False)
-for module in ('halls','gallery','flora','objects','outer','garden'):
+for module in ('halls','gallery','flora','objects','outer','garden','domestic'):
     path=base/(module+'.py')
     if path.exists():exec(compile(path.read_text(),str(path),'exec'),globals())
 print('Generated',len(records),'groups',flush=True)
@@ -164,6 +181,15 @@ def build(rec):
     i=np.array([ij[m] for m in local])[pi0[poly]]
     ax=np.abs(no).argmax(1);uv=np.stack((np.where(ax==0,p[:,1],p[:,0]),np.where(ax==2,p[:,1],p[:,2])),1)
     uv/=np.array([uvscale[tex(m)] for m in local])[pi0[poly],None]
+    textures=np.array([tex(m) for m in local])[pi0[poly]]
+    if 1 in textures:
+        k=(textures==1)&(ax!=2)
+        uv[k,0],uv[k,1]=uv[k,1].copy(),uv[k,0].copy()
+    for k in (9,11):
+        f=textures==k
+        if f.any():
+            pts=p[f][:,[0,1 if k==9 else 2]]
+            uv[f]=.001+.998*(pts-pts.min(0))/np.maximum(.0001,pts.max(0)-pts.min(0))
     me.uv_layers.new(name='Planar').data.foreach_set('uv',uv.ravel())
     if name=='Water':return
     me.calc_loop_triangles();ix=get(me.loop_triangles,'loops',3,'i').ravel()
@@ -226,6 +252,16 @@ o=bpy.data.objects.new('晨曦',sun);sc.collection.objects.link(o);o.rotation_eu
 for name,eye,target,lens in [('01 秋千',(27.86,-12.68,1.64),(28,-8.5,2.48),24),('02 御沟',(22.9,-8.5,1.8),(10.5,-.6,2.3),24),('03 赏花',(13.9,-2,1.68),(10,1.1,1.48),28),('04 乐舞',(2,-16,2.04),(2,-7,2.06),24),('05 弈棋',(-3.4,6.5,2.36),(-1.65,9.12,1.35),32),('06 写照',(-23.8,5.45,2.25),(-21.7,8.35,1.37),29),('07 鸟瞰',(11,-38,28),(0,0,0),30),('08 织绣',(-4.21,7.8,2.16),(-5.42,9.6,1.44),30)] :
     ca=bpy.data.cameras.new(name);ca.lens=lens;o=bpy.data.objects.new(name,ca);sc.collection.objects.link(o);o.location=eye;o.rotation_euler=(Vector(target)-Vector(eye)).to_track_quat('-Z','Y').to_euler()
     if name.startswith('02'):sc.camera=o
+    if name[:2] in ('03','05','06','08'):
+        ca.dof.use_dof=True;ca.dof.focus_distance=(Vector(target)-Vector(eye)).length;ca.dof.aperture_fstop=3.6;ca.dof.aperture_blades=9
+for name,eye,target,lens in [
+ ('09 琴弦',(.498,-8.958,1.906),(-.381,-7.84,1.417),57),
+ ('10 画案',(-20.447,6.83,1.574),(-21.236,7.704,1.232),55),
+ ('11 妆奁',(19.36,6.955,1.856),(18.525,7.793,1.387),55),
+ ('12 棋子',(-1.924,7.693,1.736),(-1.31,8.375,1.29),61)]:
+    ca=bpy.data.cameras.new(name);ca.lens=lens
+    ca.dof.use_dof=True;ca.dof.focus_distance=(Vector(target)-Vector(eye)).length;ca.dof.aperture_fstop=3.1;ca.dof.aperture_blades=9
+    o=bpy.data.objects.new(name,ca);sc.collection.objects.link(o);o.location=eye;o.rotation_euler=(Vector(target)-Vector(eye)).to_track_quat('-Z','Y').to_euler()
 import bpy
 def light_rooms():
     import bpy
