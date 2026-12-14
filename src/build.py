@@ -13,16 +13,17 @@ mats={}; records=[]; blocks=[]; floors=[]; collections={}
 def M(name,col,rough=.7,metal=0):
     mats[name]=(col,rough,metal)
     return name
-for k,c in dict(red='9a3825',dark='462b23',wood='975935',gold='e4b566',jade='32786f',blue='2f4b59',tile='405052',ridge='637775',plaster='e8d9bd',stone='cdc6b4',paper='f4e6c8',silk='f8cf86',porcelain='c4ded4',ink='232321',yard='c4b8a0',soil='87785a',deck='926144',pond='428078',lamp='ffcb79',cliff='858478',basewall='988e7c',clothSage='91b6ac',clothIvory='eddfbd').items():
+for k,c in dict(red='9a3825',dark='643e2a',wood='aa683c',gold='e4b566',jade='32786f',blue='2f4b59',tile='405052',ridge='637775',plaster='e8d9bd',stone='cdc6b4',paper='f4e6c8',silk='f8cf86',porcelain='c4ded4',ink='232321',yard='c4b8a0',soil='87785a',deck='926144',pond='428078',lamp='ffcb79',cliff='858478',basewall='988e7c',clothSage='91b6ac',clothIvory='eddfbd').items():
     M(k,'#'+c,.28 if k in ('gold','porcelain') else .47 if k in ('red','dark','wood','jade','tile','pond') else .78,.68 if k=='gold' else 0)
 TEX=['','wood_table_001','grey_plaster','slate_floor_02','brown_mud_leaves_01','rock_face','stone_tiles_02','weathered_brown_planks','sandstone_blocks_05']
 def tex(m):
-    if m in ('red','dark','wood','jade','blue'):return 1
+    if m in ('red','dark','wood','jade','blue','reedDark','pinePaint','cedar') or any(n in m.lower() for n in ['timber','walnut','mahogany','lacquer','woodgrain','rosewood','ebony']):return 1
+    if m in ('paper','ricePaper','silk','reedSilk','ochre','clothSage','clothIvory') or 'cloth' in m or 'Silk' in m or 'silk_' in m:return 2
     if m.startswith('Paver'):return 2
     if m in ('tile','ridge','stone','plaster','GlazedPan','GlazedCover'):return 2
     if 'rock' in m.lower() or 'bark' in m.lower() or 'limestone' in m.lower():return 5
     return dict(yard=3,soil=4,cliff=5,terrace=6,deck=7,basewall=8).get(m,0)
-uvscale=[1,1.65,1.8,3.8,2.8,2.6,3.6,2.5,2.8]
+uvscale=[1,1.22,1.25,3.8,2.8,2.6,3.6,2.5,2.8]
 def rgb(c):
     return [((i/255+.055)/1.055)**2.4 for i in bytes.fromhex(c.strip('#'))[:3]]
 blm={};imgs={}
@@ -49,7 +50,7 @@ def material(m):
                 q.image.colorspace_settings.name='Non-Color'
                 b=N('ShaderNodeNormalMap');b.location=(-550,-100);b.inputs[0].default_value=.5;L(q.outputs[0],b.inputs[1]);L(b.outputs[0],p.inputs['Normal'])
             else:
-                b=N('ShaderNodeMixRGB');b.location=(-550,300);b.blend_type='MULTIPLY';b.inputs[0].default_value=.68;b.inputs[1].default_value=(*[v*1.6 for v in c],1);L(q.outputs[0],b.inputs[2]);L(b.outputs[0],p.inputs[0])
+                b=N('ShaderNodeMixRGB');b.location=(-550,300);b.blend_type='MULTIPLY';b.inputs[0].default_value=.68;b.inputs[1].default_value=(*[v*1.47 for v in c],1);L(q.outputs[0],b.inputs[2]);L(b.outputs[0],p.inputs[0])
     return ma
 def zone(name):
     global coll
@@ -70,7 +71,25 @@ cf=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
 def box(center,size,mat,rot=(0,0,0)):
     A=rot if isinstance(rot,Matrix) else Euler(rot).to_matrix()
     C=Vector(center);a,b,c=[v*.5 for v in size]
-    mesh([tuple(C+A@Vector((i*a,j*b,k*c))) for i,j,k in cube],cf,mat)
+    if records[-1][2] and min(a,b,c)>.006:
+        size=(a,b,c);w=min(.005,min(size)*.275)
+        vs=[];fs=[];look={}
+        for j,pt in enumerate(cube):
+            for ax in range(3):
+                pos=[pt[k]*(size[k]-(0 if ax==k else w)) for k in range(3)]
+                vs.append(tuple(C+A@Vector(pos)))
+                look[pt,ax]=len(vs)-1
+            f=[3*j,3*j+1,3*j+2]
+            fs.append(f if pt[0]*pt[1]*pt[2]>0 else f[::-1])
+        for f in cf:
+            axis=next(k for k in range(3) if len(set(cube[i][k] for i in f))==1)
+            fs.append([3*i+axis for i in f])
+            for l,i in enumerate(f):
+                j=f[(l+1)%4]
+                other=next(k for k in range(3) if cube[i][k]==cube[j][k] and k!=axis)
+                if axis<other:fs.append([3*j+axis,3*i+axis,3*i+other,3*j+other])
+        mesh(vs,fs,mat)
+    else:mesh([tuple(C+A@Vector((i*a,j*b,k*c))) for i,j,k in cube],cf,mat)
 def beam(p1,p2,width,height,mat):
     a=Vector(p1);b=Vector(p2);d=b-a
     if d.length<1e-6:return
@@ -130,7 +149,10 @@ def build(rec):
     for m in local:me.materials.append(material(m))
     pi0=np.array([di[m] for m in mi],dtype=np.int32)
     me.polygons.foreach_set('material_index',pi0);me.polygons.foreach_set('use_smooth',np.array(sm,dtype=bool));me.update()
-    if kg:ob['mass_kg']=float(kg)
+    if kg:
+        ob['mass_kg']=float(kg)
+        bv=ob.modifiers.new('Hand-worn edges','BEVEL');bv.width=.0006;bv.segments=3;bv.limit_method='ANGLE';bv.angle_limit=.57
+        bv.harden_normals=True
     if piv:ob['hinge']=piv
     def get(src,key,n=1,dtype='f'):
         a=np.empty(len(src)*n,dtype);src.foreach_get(key,a)
@@ -201,7 +223,7 @@ nt=world.node_tree;im=nt.nodes.new('ShaderNodeTexEnvironment');im.image=bpy.data
 nt.links.new(im.outputs[0],nt.nodes['Background'].inputs[0]);nt.nodes['Background'].inputs[1].default_value=.48
 sun=bpy.data.lights.new('晨曦','SUN');sun.energy=4.5;sun.color=(1,.79,.54);sun.angle=.065
 o=bpy.data.objects.new('晨曦',sun);sc.collection.objects.link(o);o.rotation_euler=Vector((-14,8,-10)).to_track_quat('-Z','Y').to_euler()
-for name,eye,target,lens in [('01 水榭',(3,-14,2.5),(17,-8,2),34),('02 正殿',(-7,-7,2.1),(0,7,2.4),34),('03 鸟瞰',(20,-38,27),(0,1,0),29),('04 内景',(-2,5.4,2.05),(0,9,1.45),27)]:
+for name,eye,target,lens in [('01 秋千',(27.86,-12.68,1.64),(28,-8.5,2.48),24),('02 御沟',(22.9,-8.5,1.8),(10.5,-.6,2.3),24),('03 赏花',(13.9,-2,1.68),(10,1.1,1.48),28),('04 乐舞',(2,-16,2.04),(2,-7,2.06),24),('05 弈棋',(-3.4,6.5,2.36),(-1.65,9.12,1.35),32),('06 写照',(-23.8,5.45,2.25),(-21.7,8.35,1.37),29),('07 鸟瞰',(11,-38,28),(0,0,0),30),('08 织绣',(-4.21,7.8,2.16),(-5.42,9.6,1.44),30)] :
     ca=bpy.data.cameras.new(name);ca.lens=lens;o=bpy.data.objects.new(name,ca);sc.collection.objects.link(o);o.location=eye;o.rotation_euler=(Vector(target)-Vector(eye)).to_track_quat('-Z','Y').to_euler()
     if name.startswith('02'):sc.camera=o
 sc.render.engine='CYCLES';sc.cycles.samples=64;sc.cycles.use_denoising=True
@@ -212,6 +234,11 @@ for screen in bpy.data.screens:
             r=a.spaces.active.region_3d;r.view_distance=39;r.view_location=(0,0,1);r.view_rotation=Vector((6,35,-21)).to_track_quat('-Z','Y')
             a.spaces.active.overlay.show_overlays=False;a.spaces.active.shading.color_type='MATERIAL'
 bpy.ops.file.pack_all()
+for im in bpy.data.images:
+    if im.packed_file:
+        im.filepath_raw='//maps/'+os.path.basename(im.filepath)
+        for pf in im.packed_files:pf.filepath=im.filepath
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'HanPalace.blend'),compress=True)
+
 

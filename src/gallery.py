@@ -69,6 +69,8 @@ def gallery(x1,y1,x2,y2):
         group('Walkway_vermilion')
         for j in [0,1]:
             b(L/2,sign*(1.30+.165+.33*j),.08*(2-j),3,.33,.16*(2-j),'stone')
+            u,v,h=at(L/2,sign*(1.30+.165+.33*j),.16*(2-j))
+            floor(u,v,h,3 if y1==y2 else .33,.33 if y1==y2 else 3)
         y=1.14*sign
         for z,t,h,m in [(3.21,.144,.055,'dark'),(3.249,.158,.023,'gold'),(3.334,.148,.15,'jade'),(3.428,.186,.047,'red')]:
             b(L/2,y,z,L+.14,t,h,m)

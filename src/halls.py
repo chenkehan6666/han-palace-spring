@@ -7,6 +7,7 @@ def hall(x,y,w,d,style):
         u,v=((a,b),(-b,a),(-a,-b),(b,-a))[i]
         return x+u,y+v,z
     red,wood,teal,tile,tile2,gold,stone='red','dark','jade','tile','ridge','gold','stone'
+    if style==2:red=M('pinePaint','#394843',.49)
     if style != 1:
         tile=M('GlazedPan','#344f4d',rough=.44)
         tile2=M('GlazedCover','#56786e',rough=.39)
