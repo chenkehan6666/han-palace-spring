@@ -1,0 +1,43 @@
+# 汉宫春晓图 · 入画
+
+[进入三维宫苑](https://chenkehan6666.github.io/han-palace-spring/)　·　[下载打包材质的 Blender 工程](https://github.com/chenkehan6666/han-palace-spring/raw/refs/heads/main/HanPalace.blend)　·　[原卷六段考据](SCROLL.md)　·　[制作与验证记录](ITERATIONS.md)
+
+![写照案与梅屏，直接截自互动场景](views/7.jpg)
+
+从主庭步入殿阁，或用底部的九个景名切换视点。第一次加载需下载约 40 MB 的模型、贴图、天光和原画。画面出现后点右上角「对卷」，查看与当前景点有关的原画局部，再点小图横向展读。原作参考页保留画中人物，三维现场无人。
+
+## 走进画里
+
+| 你想做什么 | 操作 |
+| --- | --- |
+| 走到指定位置 | 单击地面、阶梯或廊桥，手机轻触。再次点击可以改道，方向键或 WASD 可中断 |
+| 环视与靠近 | 在空处拖动转头，滚轮调整视角。Shift 加快行走。触屏可用左侧摇杆 |
+| 操作器物 | 靠近后拖动，滚轮调距离，松手让它落下。轻点门扇或秋千 |
+| 飞行拍摄 | F 切换飞行，朝视线前进，Q 降 E 升，H 隐藏控件。全景从空中开始 |
+| 试移建筑 | B 或立方体按钮进入实验模式，拖动屋面、栏杆、树石等组合。R 复原 |
+
+需要 WebGL 2 的现代浏览器。硬件加速未启用、显存不足或资源下载失败时会改为九幅实机静帧和原卷对照，标有「静态预览」。恢复三维可重试，或改用启用了图形加速的浏览器。访问 [轻量入口](https://chenkehan6666.github.io/han-palace-spring/?lite) 可关闭屏幕空间接触阴影。
+
+## 对照线索
+
+底本是[台北国立故宫博物院，故画001038](https://digitalarchive.npm.gov.tw/Collection/Detail/3672?dep=P)。本项目初期误将同名的 001614 当作原本，已依[馆方学术季刊所载研究](https://www.npm.gov.tw/NewChineseArtDownload.ashx?bid=3921#page=6)改正。对照图取自 [Wikimedia Commons 的 9814 × 500 公有领域画卷](https://commons.wikimedia.org/wiki/File:Qiu_Ying_Spring_morning_in_the_Han_palace.jpg)。网页按原幅位置展示局部，保留馆藏信息。
+
+| 右起 | 原画的辨认线索与三维机位 | 空间处理 |
+| --- | --- | --- |
+| 一 | [秋千](https://chenkehan6666.github.io/han-palace-spring/#1) 的双朱杆、小旗与烟柳 | 原图藏在柳梢下的座板按可摆动尺度补足 |
+| 二 | [御沟](https://chenkehan6666.github.io/han-palace-spring/#2) 的半开门、白栏、松与浮萍 | 岸线收成矩形，补入转折的步桥以便从东门穿行 |
+| 三 | [妆阁](https://chenkehan6666.github.io/han-palace-spring/#3) 的镜台、朱格窗。出门可找湖石、金盘与牡丹 | 将相邻开间合并，金盘可移 |
+| 四 | [乐轩](https://chenkehan6666.github.io/han-palace-spring/#4) 的青柱、琴席、月牙凳与台外石盆 | 将突出于前庭的平轩独立成殿，补建背面踏步 |
+| 五 | [弈棋](https://chenkehan6666.github.io/han-palace-spring/#5)、[织绣](https://chenkehan6666.github.io/han-palace-spring/#6)、[写照](https://chenkehan6666.github.io/han-palace-spring/#7) | 同屋前后分设棋案和绣架，经过蓝色奇石到西侧低案和画屏 |
+| 六 | 写照殿向西的柳与宫墙，或切换至[全景](https://chenkehan6666.github.io/han-palace-spring/#8) | 卷尾斜墙收成闭合宫墙，外殿仅建外观 |
+
+建筑轴线、开间尺度、屋脊、纹样、围墙之外的建筑和光照均有推演。手卷是连续展读的多个视点，网页机位按题材对应。没有复刻人物、鸟兽、所有器具或每一处纹样。此处是明代画家笔下的宫廷想象，不可当作汉代宫殿测绘图。
+
+## 可编辑工程与开发
+
+- 打开 `HanPalace.blend`，用 Blender 4.3.2 构建，实体几何可从任意机位查看。文件内置材质与八个摄影机。物理交互的完整操作在网页中。
+- 网页由同一批几何数据生成。`palace.json` 记录物件、材料、铰链和碰撞边界，`palace.bin.gz` 存放逐角点的顶点、法线、遮蔽与 UV 数据。重新生成时，先备份自己改过的工程，在仓库根目录运行 `blender -b --factory-startup --python-exit-code 1 -P src/build.py`。这会覆盖现有工程和网页几何数据，直接在 Blender 中的后续手工修改不会自动同步。
+- 本地预览在仓库根目录执行 `python3 -m http.server 8615 --bind 127.0.0.1`。修改脚本后进入 src，执行 `npm ci` 和 `npx esbuild main.js --bundle --minify --legal-comments=linked --outfile=../app.js`。生产网页不需要 Node.js。
+- 73 组物件使用盒形近似、质量、摩擦与重力，棋子随棋盘移动。8 扇门用受限转轴动画，秋千用阻尼摆，布与叶按风场位移，水面用动态平面反射。实验模式按建模组合移动，静态边界仍在原处，不模拟建筑破坏、布料接触、精确榫接受力或流体。
+- 网页使用 [Three.js](src/three-LICENSE.txt) 和 [cannon-es](src/cannon-es-LICENSE.txt)。[Poly Haven](https://polyhaven.com/license) 的 CC0 资产含 wood_table_001、grey_plaster、slate_floor_02、brown_mud_leaves_01、rock_face、stone_tiles_02、weathered_brown_planks、sandstone_blocks_05 和 kloofendal_48d_partly_cloudy_puresky。
+
