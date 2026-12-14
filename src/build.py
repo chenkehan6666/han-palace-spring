@@ -226,6 +226,22 @@ o=bpy.data.objects.new('晨曦',sun);sc.collection.objects.link(o);o.rotation_eu
 for name,eye,target,lens in [('01 秋千',(27.86,-12.68,1.64),(28,-8.5,2.48),24),('02 御沟',(22.9,-8.5,1.8),(10.5,-.6,2.3),24),('03 赏花',(13.9,-2,1.68),(10,1.1,1.48),28),('04 乐舞',(2,-16,2.04),(2,-7,2.06),24),('05 弈棋',(-3.4,6.5,2.36),(-1.65,9.12,1.35),32),('06 写照',(-23.8,5.45,2.25),(-21.7,8.35,1.37),29),('07 鸟瞰',(11,-38,28),(0,0,0),30),('08 织绣',(-4.21,7.8,2.16),(-5.42,9.6,1.44),30)] :
     ca=bpy.data.cameras.new(name);ca.lens=lens;o=bpy.data.objects.new(name,ca);sc.collection.objects.link(o);o.location=eye;o.rotation_euler=(Vector(target)-Vector(eye)).to_track_quat('-Z','Y').to_euler()
     if name.startswith('02'):sc.camera=o
+import bpy
+def light_rooms():
+    import bpy
+    from mathutils import Vector
+    s=bpy.context.scene
+    def panel(n,pos,dest,w,h,e,col):
+        d=bpy.data.lights.new(n,'AREA')
+        d.color=col;d.energy=e;d.shape='RECTANGLE';d.size=w;d.size_y=h
+        ob=bpy.data.objects.new(n,d);s.collection.objects.link(ob);ob.location=pos
+        ob.rotation_euler=(Vector(dest)-Vector(pos)).to_track_quat('-Z','Y').to_euler()
+    for x,y,scale in [(-20,8,1),(0,9,1),(20,8,1),(2,-7,.53)]:
+        panel('南窗 · 绢帘透光',(x-1.6,y-2.86,2.92),(x-.4,y+.46,1.24),4.15,1.85,234*scale,(1,.825,.643))
+        panel('天光 · 东侧',(x+4.45,y-.06,3.31),(x+1,y,1.14),3.14,2.013,156*scale,(.78,.875,1))
+        panel('檐下反光',(x-4.92,y+2,3.15),(x-2,y-.42,1.2),2.28,1.7,94*scale,(1,.883,.718))
+    s.camera=next(o for o in s.objects if o.type=='CAMERA' and o.name.startswith('06'))
+light_rooms()
 sc.render.engine='CYCLES';sc.cycles.samples=64;sc.cycles.use_denoising=True
 sc.render.resolution_x=2560;sc.render.resolution_y=1440;sc.view_settings.look='AgX - Medium High Contrast'
 for screen in bpy.data.screens:
