@@ -11,7 +11,7 @@ def furnish(x,y,style):
         n=max(n,72 if rmax>.105 else 56 if rmax>.054 else 36 if rmax>.027 else 24 if rmax>.016 else 16)
         vs=[p(i+r*math.cos(a*2*pi/n),j+r*math.sin(a*2*pi/n),k+z) for r,z in path for a in range(n)]
         fs=[(u+a,u+(a+1)%n,u+n+(a+1)%n,u+n+a) for u in range(0,len(vs)-n,n) for a in range(n)]
-        if not (len(path)==2 and (m in ('gold','patinatedBronze') or m=='celadon_glaze' and path[0][0]>.06)):
+        if not (len(path)==2 and (m in ('gold','patinatedBronze','CeladonRim') or m=='celadon_glaze' and path[0][0]>.06)):
             fs.extend([tuple(reversed(range(n))),tuple(range(len(vs)-n,len(vs)))])
         mesh(vs,fs,m,True)
     def start(label,u,v,z,w,d,h,mass):

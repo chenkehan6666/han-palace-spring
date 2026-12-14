@@ -56,7 +56,7 @@ async function start(){
  sun.shadow.normalBias=.021;sun.shadow.bias=-.00012;
  scene.add(sun,new T.HemisphereLight(0xfff5e5,0xffdfc3,.66));
  info(9,'铺陈山水');
- D=await loadTwice(async q=>(await required('palace.json?v=16'+(q?'&retry=1':''))).json());
+ D=await loadTwice(async q=>(await required('palace.json?v=17'+(q?'&retry=1':''))).json());
  const tl=new T.TextureLoader();
  let parts=0,downloaded=0,total=0;
  const report=()=>{
@@ -67,7 +67,7 @@ async function start(){
  };
  const advance=()=>{parts++;report()};
  let raw=loadTwice(async q=>{
-  const response=await required('palace.bin.gz?v=16'+(q?'&retry=1':''));
+  const response=await required('palace.bin.gz?v=17'+(q?'&retry=1':''));
   total=Number(response.headers.get('content-length'))||0;downloaded=0;
   let a;
   if(response.body?.getReader){
